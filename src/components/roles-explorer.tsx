@@ -82,7 +82,7 @@ export function RolesExplorer({ roles }: { roles: RoleInput[] }) {
         <div className="panel mt-8 p-12 text-center">
           <p className="text-display text-lg font-semibold text-ink">No matching roles found</p>
           <p className="mt-2 text-[13px] text-neutral-500">
-            Try searching for a different skill like "Python", "SQL", "Cloud", or clear your search.
+            Try searching for a different skill like &ldquo;Python&rdquo;, &ldquo;SQL&rdquo;, &ldquo;Cloud&rdquo;, or clear your search.
           </p>
           <button
             onClick={() => setQuery("")}

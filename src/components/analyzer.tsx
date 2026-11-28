@@ -102,8 +102,10 @@ export function Analyzer({
 
   useEffect(() => {
     if (loading) {
-      setElapsed(0);
-      timerRef.current = setInterval(() => setElapsed((e) => e + 1), 1000);
+      const startedAt = Date.now();
+      timerRef.current = setInterval(() => {
+        setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+      }, 1000);
     } else if (timerRef.current) {
       clearInterval(timerRef.current);
     }
@@ -156,6 +158,7 @@ export function Analyzer({
 
   async function run() {
     if (!ready) return;
+    setElapsed(0);
     setLoading(true);
     setError(null);
     try {

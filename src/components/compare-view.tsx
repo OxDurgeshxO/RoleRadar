@@ -124,7 +124,7 @@ export function CompareView() {
           className="mt-12"
         >
           <Kicker num="✓">Comparison Results</Kicker>
-          <h2 className="text-display mt-3 text-3xl font-semibold text-ink">Here's what changed.</h2>
+          <h2 className="text-display mt-3 text-3xl font-semibold text-ink">Here&apos;s what changed.</h2>
 
           {/* Summary cards */}
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
