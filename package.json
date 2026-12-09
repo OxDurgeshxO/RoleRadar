@@ -7,7 +7,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --module commonjs --moduleResolution node --target es2022 --esModuleInterop --outDir .test-dist --skipLibCheck tests/vector_store.test.ts tests/test_ats_e2e.ts && node --test .test-dist/tests/vector_store.test.js && node .test-dist/tests/test_ats_e2e.js"
+    "test": "tsc --module commonjs --moduleResolution node --target es2022 --esModuleInterop --outDir .test-dist --skipLibCheck tests/vector_store.test.ts tests/test_ats_e2e.ts tests/ats_eval.test.ts && node --test .test-dist/tests/vector_store.test.js .test-dist/tests/ats_eval.test.js && node .test-dist/tests/test_ats_e2e.js"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.15.13",
