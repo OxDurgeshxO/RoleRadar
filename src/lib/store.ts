@@ -55,6 +55,5 @@ const globalForStore = globalThis as unknown as {
 export const fallbackStore =
   globalForStore.__rolefitFallbackStore ?? new FallbackStore();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForStore.__rolefitFallbackStore = fallbackStore;
-}
+// Set in production too: pages and API routes are separate bundles and must share one store.
+globalForStore.__rolefitFallbackStore = fallbackStore;

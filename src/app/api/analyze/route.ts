@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { addOwned, OWNED_COOKIE } from "@/lib/owned";
 import { db } from "@/db";
 import { analyses } from "@/db/schema";
 import { loadRoles } from "@/db/seed";
@@ -108,6 +110,15 @@ export async function POST(req: Request) {
         topScore: top?.match_score ?? 0,
       });
     }
+
+    const jar = await cookies();
+    jar.set(OWNED_COOKIE, addOwned(jar.get(OWNED_COOKIE)?.value, analysisId), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
 
     return NextResponse.json({
       id: analysisId,
