@@ -76,7 +76,7 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/api/parse-resume` | POST | Extract text from an uploaded file (max 5 MB) |
+| `/api/parse-resume` | POST | Extract text from an uploaded file (max 5 MB; first 20 pages of a PDF) |
 | `/api/analyze` | POST | Score `resume_text`, optionally against `job_description` |
 | `/api/roles` | GET | Role catalog |
 | `/api/analyses` | GET | This browser's recent analyses |
@@ -84,7 +84,7 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 | `/api/analyses/:id/roadmap` | POST | Rebuild the roadmap for another role |
 | `/api/health` | GET | Status and storage mode |
 
-There are no accounts. An httpOnly cookie remembers which analyses your browser created, and history and delete are limited to those. A report link works for anyone you share it with, so treat it as private.
+There are no accounts. A signed httpOnly cookie remembers which analyses your browser created, and history and delete are limited to those. A report link works for anyone you share it with, so treat it as private.
 
 ## License
 
