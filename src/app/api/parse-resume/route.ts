@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 const MIN_TEXT = 30;
+// No resume is this long; stops a crafted PDF from tying up the function page after page.
+const MAX_PDF_PAGES = 20;
 
 /**
  * Extracts raw text from an uploaded resume file (PDF, DOCX, TXT/MD).
@@ -44,7 +46,7 @@ export async function POST(req: Request) {
       PDFParse.setWorker(getData());
       const parser = new PDFParse({ data: new Uint8Array(buffer), CanvasFactory });
       try {
-        const out = await parser.getText({ pageJoiner: "" });
+        const out = await parser.getText({ pageJoiner: "", first: MAX_PDF_PAGES });
         text = out.text;
         pages = out.total;
       } finally {
