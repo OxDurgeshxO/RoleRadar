@@ -37,8 +37,12 @@ export async function POST(req: Request) {
 
   try {
     if (name.endsWith(".pdf")) {
+      // Order matters: the worker entry must load first. Without it, serverless bundles
+      // miss @napi-rs/canvas and the pdf.js worker, and every PDF fails.
+      const { CanvasFactory, getData } = await import("pdf-parse/worker");
       const { PDFParse } = await import("pdf-parse");
-      const parser = new PDFParse({ data: new Uint8Array(buffer) });
+      PDFParse.setWorker(getData());
+      const parser = new PDFParse({ data: new Uint8Array(buffer), CanvasFactory });
       try {
         const out = await parser.getText({ pageJoiner: "" });
         text = out.text;
