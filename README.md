@@ -55,7 +55,7 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 | Complete with projects section | strong | 100 |
 | No numbers, plain verbs | ok | 75 |
 | No skills section, few keywords | ok | 75 |
-| No contact details | strong | 100 |
+| No contact details | strong | 90 |
 | Too short | weak | 25 |
 | Blurb only | weak | 0 |
 | Nearly empty | weak | 0 |
@@ -64,13 +64,12 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 
 **Result: 10 of 10 fixtures in the expected band.** An ordering check also passes: a complete resume (100) outranks the same resume without numbers (75).
 
-`npm test` runs this set, tests for the vector-similarity, prerequisite-ordering and history-ownership utilities (18 of 18 reported by the Node test runner), and an end-to-end ATS script (strong sample 100/100, weak sample 15/100).
+`npm test` runs this set, tests for the vector-similarity, prerequisite-ordering and history-ownership utilities (20 of 20 reported by the Node test runner), and an end-to-end ATS script (strong sample 100/100, weak sample 15/100).
 
 ### What these numbers do not show
 
 - The fixtures are small, synthetic and hand-written. They catch regressions; they are **not** an accuracy benchmark against real resumes or a commercial ATS.
 - One label ("keyword stuffing") was changed from ok to weak after seeing the scorer's output.
-- Known false positive: a year range such as `2020-2024` satisfies the phone-number pattern, which is why "No contact details" still scores 100.
 - The role-matching score has no labelled evaluation yet.
 
 ## API

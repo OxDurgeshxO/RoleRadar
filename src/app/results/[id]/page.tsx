@@ -12,7 +12,7 @@ import { ResultsView } from "@/components/results-view";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Analysis Report — RoleFit",
+  title: "Analysis Report — RoleRadar",
   description: "Role match scores, skill gaps, ATS readiness, and a week-by-week learning roadmap.",
 };
 

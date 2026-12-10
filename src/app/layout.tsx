@@ -10,9 +10,9 @@ const body = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: "RoleFit — Resume Analyzer & Job Match Platform",
+  title: "RoleRadar — Resume Analyzer & Job Match Platform",
   description:
-    "RoleFit scores your resume against curated job roles, shows which skills are present, partial, or missing, checks ATS readiness, and builds a week-by-week learning roadmap.",
+    "RoleRadar scores your resume against curated job roles, shows which skills are present, partial, or missing, checks ATS readiness, and builds a week-by-week learning roadmap.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

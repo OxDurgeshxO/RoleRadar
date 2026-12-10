@@ -67,7 +67,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
             transition={{ duration: 0.8, delay: 0.16, ease: EASE }}
             className="mt-6 max-w-xl text-[15.5px] leading-relaxed text-ink-soft"
           >
-            RoleFit reads your resume, detects your skills with transparent rules, and scores you
+            RoleRadar reads your resume, detects your skills with transparent rules, and scores you
             against {roles.length} curated job roles. Every gap becomes a step in a week-by-week
             learning plan — no black boxes, no guesswork, and nothing to install.
           </motion.p>
@@ -402,7 +402,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
             <div>
               <h3 className="text-display text-[17px] font-semibold text-ink">Guidance, never a verdict.</h3>
               <p className="mt-1.5 max-w-3xl text-[13.5px] leading-relaxed text-ink-soft">
-                RoleFit only evaluates skills, projects, education, and relevant experience. It never
+                RoleRadar only evaluates skills, projects, education, and relevant experience. It never
                 considers protected attributes, never makes hiring decisions, and every score is an
                 estimate to review with a mentor, teacher, or recruiter.
               </p>
