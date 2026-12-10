@@ -1,174 +1,92 @@
-# 🎯 RoleRadar — AI Resume Analyzer & Career Intelligence Platform
+# RoleRadar
 
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.2-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![React 19](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4.1-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-0.45-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/OxDurgeshxO/RoleRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/OxDurgeshxO/RoleRadar/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> An enterprise AI-powered career intelligence and resume optimization platform that evaluates candidate resumes against 16 industry job roles, performs 8-point ATS compatibility audits, scores resumes against custom job descriptions, optimizes bullets with the Google XYZ formula, and generates week-by-week learning roadmaps.
+RoleRadar reads a resume and shows how well it fits 16 tech roles. It extracts skills, scores the overlap with each role (or with a job description you paste), runs an 8-point ATS readiness check and builds a week-by-week plan for the missing skills. The scoring is rule-based, with no LLM calls: the same resume always gets the same score, and every point traces back to a rule you can read in the code.
 
----
+## Run it
 
-## 🏛️ Architecture & Processing Pipeline
+Needs Node.js 22 (the version CI uses).
 
-```mermaid
-flowchart LR
-    Upload["Resume Upload
-(.pdf, .docx, .md)"] --> Parser["Multimodal Parser
-& Token Extraction"]
-    Parser --> ATS["8-Point ATS Compatibility
-& Format Validation"]
-    ATS --> Matcher["Role Matching Engine
-(16 Target Profiles)"]
-    Matcher --> Optimizer["Google XYZ Bullet Optimizer
-& Action Verbs"]
-    Optimizer --> Roadmaps["Custom Week-by-Week
-Career Roadmap"]
-    
-    style Upload fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#fff
-    style Parser fill:#1e293b,stroke:#06b6d4,stroke-width:2px,color:#fff
-    style ATS fill:#1e293b,stroke:#f59e0b,stroke-width:2px,color:#fff
-    style Matcher fill:#1e293b,stroke:#8b5cf6,stroke-width:2px,color:#fff
-    style Optimizer fill:#1e293b,stroke:#10b981,stroke-width:2px,color:#fff
-    style Roadmaps fill:#1e293b,stroke:#ec4899,stroke-width:2px,color:#fff
-```
-
----
-
-## 🌟 Key Features
-
-* 📄 **Multi-Format Resume Parser:** Robust parsing of `.pdf`, `.docx`, `.txt`, and `.md` files with automated Unicode sanitization and layout analysis.
-* 🎯 **16 Curated 2026 Tech Roles:** Benchmarked against the latest industry requirements:
-  * **AI & Machine Learning:** AI / LLM Application Engineer, ML Engineer, Data Scientist, NLP Engineer.
-  * **Cloud & Infrastructure:** Cloud Solutions Architect, DevOps Engineer, Data Engineer.
-  * **Software Engineering:** Full Stack Developer, Frontend Developer, Backend Developer, Mobile App Developer, QA / Test Engineer.
-  * **Product & Security:** Cybersecurity Analyst, Technical Product Manager, Data Analyst, Business Analyst.
-* 📋 **Custom Job Description (JD) Matching:** Paste any real-world job posting from LinkedIn or Indeed; the engine extracts required skills on the fly and scores your resume directly against that exact posting.
-* ✨ **Google XYZ Bullet Point Optimizer:** Interactive tool transforming weak resume bullets into high-impact, metrics-driven statements: *Accomplished [X] as measured by [Y] by doing [Z]*.
-* 🛡️ **Zero-Crash Dual-Mode Architecture:** Seamlessly persists to PostgreSQL via Drizzle ORM when connected, and automatically falls back to an in-memory session store when offline.
-* 📝 **Multi-Format Export:** 1-click export to Markdown (for Notion/Obsidian/Email) or raw JSON, plus print-ready stylesheets.
-* ✅ **8-Point ATS Readiness Audit:** Structural checks for section hierarchy, contact info, measurable impact metrics, skill density, and parsing integrity.
-* 🧪 **What-If Skill Simulator:** Interactive simulation showing real-time score boosts if you master specific gap technologies.
-* 🗺️ **Personalized Learning Roadmaps:** Week-by-week structured curriculum with recommended real-world capstone projects and interactive re-targeting.
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technology |
-|---|---|
-| **Framework** | Next.js 16.2 (App Router with Turbopack) |
-| **Language** | TypeScript 5.9 (Strict Mode) |
-| **Frontend UI** | React 19.2, Tailwind CSS v4, Framer Motion, Lucide Icons |
-| **Database & ORM** | PostgreSQL (Neon serverless ready), Drizzle ORM |
-| **Resilience Layer** | In-Memory Fallback Store (Zero-database operational mode) |
-| **File Parsing** | `pdf-parse` (with CJS/ESM interop), `mammoth` (DOCX extraction) |
-| **Hosting & Deploy** | Vercel / Netlify (`@netlify/plugin-nextjs`) |
-
----
-
-## 📁 Project Architecture
-
-```text
-RoleRadar/
-├── src/
-│   ├── app/
-│   │   ├── page.tsx                    # Landing page & hero
-│   │   ├── layout.tsx                  # Global shell & navigation
-│   │   ├── analyze/                    # Resume upload & custom JD matcher
-│   │   ├── compare/                    # Version-to-version resume diffing
-│   │   ├── history/                    # Historical analysis timeline
-│   │   ├── results/[id]/               # Comprehensive match reports
-│   │   ├── roles/                      # Curated 16-role catalog & search
-│   │   └── api/
-│   │       ├── analyze/                # AI analysis & JD matching endpoint
-│   │       ├── analyses/               # List & retrieve past analyses
-│   │       ├── parse-resume/           # PDF/DOCX file text extractor
-│   │       ├── roles/                  # Role catalog definitions API
-│   │       └── health/                 # Healthcheck & engine diagnostics
-│   │
-│   ├── components/                     # UI components
-│   │   ├── analyzer.tsx                # Resume & JD input controller
-│   │   ├── bullet-optimizer.tsx        # Google XYZ formula optimizer
-│   │   ├── roles-explorer.tsx          # Live searchable role catalog
-│   │   ├── results-view.tsx            # Full report & Markdown export
-│   │   └── dashboard-widgets.tsx       # ATS cards, radars, simulators
-│   │
-│   ├── db/
-│   │   ├── schema.ts                   # Drizzle relational schema
-│   │   ├── roles-data.ts               # 16 Curated role benchmark definitions
-│   │   ├── seed.ts                     # Database seeder with resilient fallback
-│   │   └── index.ts                    # PostgreSQL pool connection
-│   │
-│   └── lib/                            # Engine heuristics & utilities
-│       ├── store.ts                    # In-memory fallback analysis store
-│       ├── skills.ts                   # Canonical skills taxonomy & relations
-│       ├── match.ts                    # Role matching & scoring engine
-│       ├── ats.ts                      # 8-point ATS scanner
-│       └── roadmap.ts                  # Personalized curriculum generator
-│
-├── drizzle.config.json                 # Drizzle ORM configuration
-├── next.config.ts                      # Next.js compiler settings
-└── package.json
-```
-
----
-
-## ⚡ Getting Started (Local Development)
-
-### Prerequisites
-* **Node.js:** `>= 18.18.0`
-* **npm:** `>= 9.0.0`
-
-### 1. Clone & Install
 ```bash
 git clone https://github.com/OxDurgeshxO/RoleRadar.git
 cd RoleRadar
-npm install
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-### 2. Environment Configuration (Optional)
-RoleFit includes an automatic **Zero-Config In-Memory Mode**—you can run the app immediately without any database!
+No database is required. Without `DATABASE_URL`, analyses are kept in memory and are lost when the server restarts. To persist them, copy `.env.example` to `.env.local` and set `DATABASE_URL` to a PostgreSQL connection string.
 
-If you wish to persist analyses to a PostgreSQL database (e.g. Neon):
 ```bash
-cp .env.example .env.local
-```
-Edit `.env.local`:
-```env
-DATABASE_URL=postgresql://user:password@ep-example.neon.tech/rolefit_db?sslmode=require
-```
-
-### 3. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### 4. Build & Typecheck
-```bash
-npm run typecheck    # Validate strict TypeScript (0 errors)
-npm run build        # Build optimized Next.js Turbopack production bundle
+npm run lint
+npm run typecheck
+npm test
+npm run build
 ```
 
----
+## Architecture
 
-## 🌐 API Reference
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM with optional PostgreSQL.
 
-| Endpoint | Method | Description |
+```mermaid
+flowchart LR
+    A["Resume<br/>text or file"] --> B["Clean text,<br/>extract skills"]
+    B --> C["Score against<br/>16 roles or a pasted JD"]
+    C --> D["Roadmap for<br/>missing skills"]
+    A --> E["8-check ATS<br/>scorer"]
+    D --> F["Report"]
+    E --> F
+```
+
+- `src/lib/`: the engine (`extract.ts`, `match.ts`, `ats.ts`, `roadmap.ts`), plain TypeScript functions.
+- `src/app/api/`: routes for file parsing, analysis, saved reports, the role catalog and a health check.
+- `src/db/`: Drizzle schema and the role catalog, with a static fallback when the database is unreachable.
+
+Role score: `(skills present + 0.5 × partially present) / skills required × 100`.
+
+## Evaluation
+
+The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests/ats_eval.test.ts). Each resume gets a band label (weak ≤ 50, ok 51–79, strong ≥ 80) and the test fails if the score lands outside it.
+
+| Fixture | Expected band | Score |
 |---|---|---|
-| `/api/analyze` | `POST` | Scores resume against curated roles or custom `job_description`. |
-| `/api/parse-resume` | `POST` | Extracts text from multipart upload (`.pdf`, `.docx`, `.txt`). |
-| `/api/roles` | `GET` | Returns list of 16 roles and verified required skills. |
-| `/api/analyses` | `GET` | Returns history of recent resume analyses. |
-| `/api/analyses/:id` | `GET` | Retrieves stored report by UUID. |
-| `/api/analyses/:id/roadmap` | `POST` | Re-targets learning roadmap to another role dynamically. |
-| `/api/health` | `GET` | Returns engine status, database mode, and cached records. |
+| Complete, quantified, strong verbs | strong | 100 |
+| Complete with projects section | strong | 100 |
+| No numbers, plain verbs | ok | 75 |
+| No skills section, few keywords | ok | 75 |
+| No contact details | strong | 100 |
+| Too short | weak | 25 |
+| Blurb only | weak | 0 |
+| Nearly empty | weak | 0 |
+| Keyword stuffing, no experience | weak | 45 |
+| Experience only, no education | strong | 90 |
 
----
+**Result: 10 of 10 fixtures in the expected band.** An ordering check also passes: a complete resume (100) outranks the same resume without numbers (75).
 
-## 📄 License
-Released under the [MIT License](LICENSE). Built with modern full-stack web technologies.
+`npm test` runs this set, tests for the vector-similarity, prerequisite-ordering and history-ownership utilities (18 of 18 reported by the Node test runner), and an end-to-end ATS script (strong sample 100/100, weak sample 15/100).
+
+### What these numbers do not show
+
+- The fixtures are small, synthetic and hand-written. They catch regressions; they are **not** an accuracy benchmark against real resumes or a commercial ATS.
+- One label ("keyword stuffing") was changed from ok to weak after seeing the scorer's output.
+- Known false positive: a year range such as `2020-2024` satisfies the phone-number pattern, which is why "No contact details" still scores 100.
+- The role-matching score has no labelled evaluation yet.
+
+## API
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/parse-resume` | POST | Extract text from an uploaded file (max 5 MB) |
+| `/api/analyze` | POST | Score `resume_text`, optionally against `job_description` |
+| `/api/roles` | GET | Role catalog |
+| `/api/analyses` | GET | This browser's recent analyses |
+| `/api/analyses/:id` | GET, DELETE | Read one analysis; delete one of your own |
+| `/api/analyses/:id/roadmap` | POST | Rebuild the roadmap for another role |
+| `/api/health` | GET | Status and storage mode |
+
+There are no accounts. An httpOnly cookie remembers which analyses your browser created, and history and delete are limited to those. A report link works for anyone you share it with, so treat it as private.
+
+## License
+
+[MIT](LICENSE)
