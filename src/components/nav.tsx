@@ -21,7 +21,7 @@ export function Nav() {
             <Crosshair className="size-4.5" strokeWidth={2.2} />
           </span>
           <span className="text-[17px] font-semibold tracking-tight text-ink">
-            Role<span className="text-brand">Fit</span>
+            Role<span className="text-brand">Radar</span>
           </span>
         </Link>
 

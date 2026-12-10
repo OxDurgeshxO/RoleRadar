@@ -8,7 +8,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="text-[15px] font-semibold text-ink">
-              Role<span className="text-brand">Fit</span>
+              Role<span className="text-brand">Radar</span>
             </p>
             <p className="mt-1 font-mono text-[11px] tracking-[0.18em] text-neutral-500 uppercase">
               Career readiness, measured honestly

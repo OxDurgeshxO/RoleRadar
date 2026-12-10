@@ -1,5 +1,5 @@
 // In-memory fallback analysis store with LRU eviction.
-// Enables RoleFit to function 100% reliably in zero-database environments
+// Enables RoleRadar to function 100% reliably in zero-database environments
 // (local offline dev, preview deployments, Docker without Postgres, etc.)
 
 import type { AnalysisReport, StoredAnalysis } from "./types";

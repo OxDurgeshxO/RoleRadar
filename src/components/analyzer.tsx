@@ -196,7 +196,7 @@ export function Analyzer({
           Upload, paste, <em className="text-brand">analyze</em>.
         </h1>
         <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-          Drop your resume file (PDF, DOCX or TXT) or paste plain text. RoleFit extracts the text,
+          Drop your resume file (PDF, DOCX or TXT) or paste plain text. RoleRadar extracts the text,
           detects skills, scores {roles.length || "11"} job roles, and builds a learning roadmap from
           your gaps.
         </p>
@@ -440,7 +440,7 @@ export function Analyzer({
                     setActiveJdSample(null);
                   }}
                   rows={4}
-                  placeholder="Paste an exact job posting / description from LinkedIn, Indeed, etc. RoleFit will parse its required skills and match your resume against it..."
+                  placeholder="Paste an exact job posting / description from LinkedIn, Indeed, etc. RoleRadar will parse its required skills and match your resume against it..."
                   className="w-full rounded-xl border border-line bg-surface p-3 text-[12.5px] text-ink placeholder:text-neutral-400 focus:border-brand/40 focus:ring-2 focus:ring-brand/10 focus:outline-none"
                 />
                 {customJdSkills.length > 0 && (

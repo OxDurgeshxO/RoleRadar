@@ -99,6 +99,13 @@ export function calculateWeightedAtsScore(keywordScore: number, experienceScore:
   return Math.min(100, Math.max(0, score));
 }
 
+// At least 10 digits on one line. Year ranges are removed first, otherwise
+// "CGPA 8.4 (2020-2024)" counts as a phone number.
+function hasPhoneNumber(text: string): boolean {
+  const noYears = text.replace(/\b(19|20)\d\d\s*[-–]\s*(19|20)\d\d\b/g, "|");
+  return (noYears.match(/\d[\d ().-]{8,}\d/g) ?? []).some((m) => m.replace(/\D/g, "").length >= 10);
+}
+
 export function analyzeAts(rawText: string, extractedSkillCount: number): AtsReport {
   const t = rawText.toLowerCase();
   const words = t.split(/\s+/).filter(Boolean).length;
@@ -120,7 +127,7 @@ export function analyzeAts(rawText: string, extractedSkillCount: number): AtsRep
     {
       id: "contact",
       label: "Contact details present",
-      passed: /[\w.+-]+@[\w-]+\.[\w.]+/.test(t) || /linkedin|github\.com\/|\+?\d[\d\s().-]{8,}\d/.test(t),
+      passed: /[\w.+-]+@[\w-]+\.[\w.]+/.test(t) || /linkedin|github\.com\//.test(t) || hasPhoneNumber(t),
       tip: "Include an email, phone number, and a LinkedIn or GitHub link near the top.",
       weight: 10,
       category: "format",

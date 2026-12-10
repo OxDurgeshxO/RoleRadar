@@ -7,7 +7,7 @@ import { RolesExplorer } from "@/components/roles-explorer";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Job Roles — RoleFit",
+  title: "Job Roles — RoleRadar",
   description: "The curated catalog of target roles and their verified required skills.",
 };
 

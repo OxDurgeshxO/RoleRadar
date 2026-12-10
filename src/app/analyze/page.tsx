@@ -1,7 +1,7 @@
 import { Analyzer } from "@/components/analyzer";
 
 export const metadata = {
-  title: "Analyzer — RoleFit",
+  title: "Analyzer — RoleRadar",
   description: "Upload or paste a resume and score it against curated job roles.",
 };
 

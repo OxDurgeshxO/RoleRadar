@@ -47,3 +47,17 @@ test("ATS ordering: complete resume outranks the same resume without numbers", (
   const bare = analyzeAts([CONTACT, SKILLS, "Work Experience\n- Worked on the website.", EDU, PAD].join("\n\n"), 10).score;
   assert.ok(full > bare, `${full} should exceed ${bare}`);
 });
+
+const contactPassed = (text: string) => analyzeAts(text, 0).checks.find((c) => c.id === "contact")?.passed;
+
+test("ATS contact: year ranges are not phone numbers", () => {
+  assert.equal(contactPassed("B.Tech, Pune University (2020-2024)"), false);
+  assert.equal(contactPassed("B.Tech, Pune University, CGPA 8.4 (2020-2024)"), false);
+  assert.equal(contactPassed("Engineer, 2016 - 2020\n2022 - 2024"), false);
+});
+
+test("ATS contact: common phone formats still count", () => {
+  for (const phone of ["+91 98765 43210", "+1-555-019-9234", "(020) 7946 0958", "9876543210"]) {
+    assert.equal(contactPassed(`Call ${phone}`), true, phone);
+  }
+});
