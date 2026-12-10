@@ -37,12 +37,15 @@ export async function POST(req: Request) {
 
   try {
     if (name.endsWith(".pdf")) {
-      const pdfModule = await import("pdf-parse");
-      const pdfParse: any = (pdfModule as any).default || (pdfModule as any);
-
-      const out = await pdfParse(buffer);
-      text = out.text;
-      pages = (out as any).numpages ?? null;
+      const { PDFParse } = await import("pdf-parse");
+      const parser = new PDFParse({ data: new Uint8Array(buffer) });
+      try {
+        const out = await parser.getText({ pageJoiner: "" });
+        text = out.text;
+        pages = out.total;
+      } finally {
+        await parser.destroy();
+      }
     } else if (name.endsWith(".docx")) {
       const mammoth = await import("mammoth");
       const out = await mammoth.extractRawText({ buffer });
