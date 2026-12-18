@@ -39,19 +39,12 @@ export async function POST(req: Request) {
 
   try {
     if (name.endsWith(".pdf")) {
-      // Order matters: the worker entry must load first. Without it, serverless bundles
-      // miss @napi-rs/canvas and the pdf.js worker, and every PDF fails.
-      const { CanvasFactory, getData } = await import("pdf-parse/worker");
-      const { PDFParse } = await import("pdf-parse");
-      PDFParse.setWorker(getData());
-      const parser = new PDFParse({ data: new Uint8Array(buffer), CanvasFactory });
-      try {
-        const out = await parser.getText({ pageJoiner: "", first: MAX_PDF_PAGES });
-        text = out.text;
-        pages = out.total;
-      } finally {
-        await parser.destroy();
-      }
+      // unpdf ships a serverless pdf.js build with no native addons, so it runs on
+      // Node and on Cloudflare Workers alike.
+      const { extractText } = await import("unpdf");
+      const out = await extractText(new Uint8Array(buffer));
+      text = out.text.slice(0, MAX_PDF_PAGES).join("");
+      pages = out.totalPages;
     } else if (name.endsWith(".docx")) {
       const mammoth = await import("mammoth");
       const out = await mammoth.extractRawText({ buffer });
