@@ -3,6 +3,8 @@
 [![CI](https://github.com/OxDurgeshxO/RoleRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/OxDurgeshxO/RoleRadar/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**Live demo:** [roleradar.durgeshdsinha.workers.dev](https://roleradar.durgeshdsinha.workers.dev) (Cloudflare Workers via OpenNext, results stored in Cloudflare KV)
+
 RoleRadar reads a resume and shows how well it fits 16 tech roles. It extracts skills, scores the overlap with each role (or with a job description you paste), runs an 8-point ATS readiness check and builds a week-by-week plan for the missing skills. The scoring is rule-based, with no LLM calls: the same resume always gets the same score, and every point traces back to a rule you can read in the code.
 
 ## Run it
