@@ -30,3 +30,7 @@ Thumbs.db
 
 # Turbo
 .turbo/
+
+# Cloudflare (OpenNext)
+.open-next/
+.wrangler/
