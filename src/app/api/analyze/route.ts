@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       // Database is offline — store seamlessly in memory store
       analysisId = crypto.randomUUID();
       createdAtDate = new Date();
-      fallbackStore.set({
+      await fallbackStore.set({
         id: analysisId,
         createdAt: createdAtDate,
         resumeText,

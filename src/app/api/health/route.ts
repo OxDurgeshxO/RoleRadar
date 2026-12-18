@@ -24,6 +24,7 @@ export async function GET() {
       status: "ready",
       roles_count: ROLE_SEEDS.length,
       fallback_analyses_cached: fallbackStore.count(),
+      fallback_storage: await fallbackStore.backend(),
     },
   });
 }

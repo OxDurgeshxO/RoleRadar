@@ -8,6 +8,10 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Shared store for analyses when DATABASE_URL is not set (src/lib/store.ts).
+  "kv_namespaces": [
+    { "binding": "ANALYSES", "id": "f6fc8551a11a42a3808d32ef2d3181bf" }
+  ],
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "roleradar" }
   ]

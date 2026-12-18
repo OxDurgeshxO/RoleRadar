@@ -53,7 +53,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   }
 
   if (!row) {
-    row = fallbackStore.get(id);
+    row = await fallbackStore.get(id);
   }
 
   if (!row) notFound();

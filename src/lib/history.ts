@@ -35,7 +35,7 @@ export async function listOwnAnalyses(): Promise<AnalysisListItem[]> {
     // Database connection failed — fall through to in-memory store
   }
 
-  const fbRows = fallbackStore.getAll().filter((r) => ids.includes(r.id));
+  const fbRows = await fallbackStore.getMany(ids);
   const seen = new Set<string>();
 
   return [...dbRows, ...fbRows]
