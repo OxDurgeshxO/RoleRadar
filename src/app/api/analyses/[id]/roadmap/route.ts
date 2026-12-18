@@ -32,7 +32,7 @@ export async function POST(req: Request, ctx: Ctx) {
   }
 
   if (!extractedSkills) {
-    const fb = fallbackStore.get(id);
+    const fb = await fallbackStore.get(id);
     if (fb) extractedSkills = fb.extractedSkills;
   }
 

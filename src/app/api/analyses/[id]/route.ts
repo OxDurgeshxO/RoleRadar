@@ -32,7 +32,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     // Database connection failed — fall through to in-memory store
   }
 
-  const fb = fallbackStore.get(id);
+  const fb = await fallbackStore.get(id);
   if (fb) {
     return NextResponse.json({
       id: fb.id,
@@ -61,7 +61,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   } catch {
     // DB delete failed
   }
-  if (fallbackStore.delete(id)) {
+  if (await fallbackStore.delete(id)) {
     deleted = true;
   }
   return NextResponse.json({ ok: deleted });
