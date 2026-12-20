@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { isRateLimited } from "@/lib/rate-limit";
 import { addOwned, OWNED_COOKIE } from "@/lib/owned";
 import { db } from "@/db";
 import { analyses } from "@/db/schema";
@@ -17,6 +18,10 @@ const MIN_CHARS = 40;
 const MAX_CHARS = 25_000;
 
 export async function POST(req: Request) {
+  if (await isRateLimited(req)) {
+    return NextResponse.json({ error: "Too many requests. Please wait a minute." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -39,6 +44,9 @@ export async function POST(req: Request) {
       { error: `resume_text is too long (max ${MAX_CHARS} characters).` },
       { status: 400 },
     );
+  }
+  if (typeof jobDescription === "string" && jobDescription.length > MAX_CHARS) {
+    return NextResponse.json({ error: `job_description is too long (max ${MAX_CHARS} characters).` }, { status: 400 });
   }
   const targetRole = typeof targetRoleRaw === "string" && targetRoleRaw.trim() ? targetRoleRaw.trim() : null;
   const customJd = typeof jobDescription === "string" && jobDescription.trim().length >= 40 ? jobDescription.trim() : null;

@@ -8,10 +8,9 @@ export const OWNED_COOKIE = "rr_ids";
 const MAX_OWNED = 24;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// DATABASE_URL is already a server-only secret shared by every instance, so no new env var
-// is needed. Changing it empties visitors' history. Without a database the store is
+// Prefer a dedicated COOKIE_SECRET; DATABASE_URL is the fallback. Changing the key empties visitors' history. Without a database the store is
 // per process, and so is the random key.
-const KEY = process.env.DATABASE_URL || randomBytes(32).toString("hex");
+const KEY = process.env.COOKIE_SECRET || process.env.DATABASE_URL || randomBytes(32).toString("hex");
 
 const sign = (ids: string) => createHmac("sha256", KEY).update(`${OWNED_COOKIE}:${ids}`).digest("base64url");
 
