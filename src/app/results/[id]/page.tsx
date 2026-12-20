@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { OWNED_COOKIE, parseOwned } from "@/lib/owned";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -60,10 +62,13 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
 
   const catalog = await loadRoles();
 
+  // A shared report link shows scores, never the resume itself.
+  const isOwner = parseOwned((await cookies()).get(OWNED_COOKIE)?.value).includes(row.id);
+
   const analysis: StoredAnalysis = {
     id: row.id,
     created_at: row.createdAt instanceof Date ? row.createdAt.toISOString() : new Date(row.createdAt).toISOString(),
-    resume_excerpt: row.resumeExcerpt,
+    resume_excerpt: isOwner ? row.resumeExcerpt : "",
     extracted_skills: row.extractedSkills.map(skillLabel),
     target_role: row.targetRole,
     top_role: row.topRole,
@@ -78,7 +83,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
       rolesFull={catalog}
       extractedIds={row.extractedSkills}
       ats={analyzeAts(row.resumeText, row.extractedSkills.length)}
-      rawResumeText={row.resumeText}
+      rawResumeText={isOwner ? row.resumeText : ""}
     />
   );
 }

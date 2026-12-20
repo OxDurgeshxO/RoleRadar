@@ -418,14 +418,16 @@ export function ResultsView({
           </h2>
         </Reveal>
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
-          <Reveal delay={0.05}>
-            <SuggestionsPanel
-              rawText={rawResumeText}
-              extractedSkills={extractedIds}
-              missingSkills={topAnalysis?.skills_missing ?? []}
-              topRoleName={top?.role_name ?? "your target role"}
-            />
-          </Reveal>
+          {rawResumeText && (
+            <Reveal delay={0.05}>
+              <SuggestionsPanel
+                rawText={rawResumeText}
+                extractedSkills={extractedIds}
+                missingSkills={topAnalysis?.skills_missing ?? []}
+                topRoleName={top?.role_name ?? "your target role"}
+              />
+            </Reveal>
+          )}
           <div className="space-y-5">
             <Reveal delay={0.1}>
               <CertificationsPanel
@@ -436,9 +438,11 @@ export function ResultsView({
           </div>
         </div>
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
-          <Reveal delay={0.15}>
-            <KeywordDensityPanel rawText={rawResumeText} extractedSkills={extractedIds} />
-          </Reveal>
+          {rawResumeText && (
+            <Reveal delay={0.15}>
+              <KeywordDensityPanel rawText={rawResumeText} extractedSkills={extractedIds} />
+            </Reveal>
+          )}
           <Reveal delay={0.2}>
             <SkillRadarPanel
               roleScores={result.role_analysis.map((r) => ({
