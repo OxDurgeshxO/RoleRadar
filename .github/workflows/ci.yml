@@ -38,3 +38,6 @@ jobs:
 
       - name: Build Next.js production bundle
         run: npm run build
+
+      - name: Report client bundle size
+        run: npm run size

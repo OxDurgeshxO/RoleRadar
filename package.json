@@ -10,7 +10,8 @@
     "test": "tsc --module commonjs --moduleResolution node --target es2022 --esModuleInterop --outDir .test-dist --skipLibCheck tests/vector_store.test.ts tests/test_ats_e2e.ts tests/ats_eval.test.ts tests/owned.test.ts tests/store.test.ts && node --test .test-dist/tests/vector_store.test.js .test-dist/tests/ats_eval.test.js .test-dist/tests/owned.test.js .test-dist/tests/store.test.js && node .test-dist/tests/test_ats_e2e.js",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-build": "opennextjs-cloudflare build"
+    "cf-build": "opennextjs-cloudflare build",
+    "size": "size-limit"
   },
   "dependencies": {
     "dotenv": "18.0.10",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.21.1",
+    "@size-limit/file": "^14.3.0",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
     "@types/pg": "8.23.1",
@@ -35,6 +37,7 @@
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.3",
     "postcss": "8.5.34",
+    "size-limit": "^14.3.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "wrangler": "^4.176.0"
