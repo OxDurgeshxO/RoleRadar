@@ -19,7 +19,8 @@ export const pool =
   globalForDb.__arenaNextJsPostgresqlPool ??
   new Pool({
     connectionString: databaseUrl,
-    ssl: isLocalhost ? false : { rejectUnauthorized: false },
+    // Verify the server certificate. DATABASE_SSL_NO_VERIFY=true restores the old behaviour.
+    ssl: isLocalhost ? false : process.env.DATABASE_SSL_NO_VERIFY === "true" ? { rejectUnauthorized: false } : true,
     connectionTimeoutMillis: 5000,
   });
 
