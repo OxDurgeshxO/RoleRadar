@@ -12,15 +12,20 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function HistoryView({ items }: { items: AnalysisListItem[] }) {
   const [list, setList] = useState(items);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   // chronological (oldest → newest) slice for the journey chart
   const journey = useMemo(() => [...list].reverse().slice(-12), [list]);
 
   async function remove(id: string) {
     setDeleting(id);
+    setError(null);
     try {
       const res = await fetch(`/api/analyses/${id}`, { method: "DELETE" });
-      if (res.ok) setList((l) => l.filter((x) => x.id !== id));
+      if (!res.ok) throw new Error();
+      setList((l) => l.filter((x) => x.id !== id));
+    } catch {
+      setError("The report could not be deleted. Please try again.");
     } finally {
       setDeleting(null);
     }
@@ -33,8 +38,8 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
           <Kicker num="✦">History</Kicker>
           <h1 className="text-display mt-4 text-4xl font-semibold text-ink sm:text-5xl">Your progress, on record.</h1>
           <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-            Every run is saved so you can watch your scores climb as you add skills and projects to
-            your resume.
+            Each report and its resume text are stored for 30 days, so you can watch your scores change. Use the bin
+            on a card to delete them sooner. Only this browser can see this list.
           </p>
         </div>
         <Link
@@ -45,6 +50,12 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
           <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
         </Link>
       </div>
+
+      {error && (
+        <p role="alert" className="mt-6 text-[13px] text-rose-700">
+          {error}
+        </p>
+      )}
 
       {list.length === 0 ? (
         <div className="panel mt-12 flex flex-col items-center gap-4 p-14 text-center">
@@ -90,7 +101,7 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
                       >
                         {a.top_score}%
                         {delta !== 0 && (
-                          <span className={delta > 0 ? "text-emerald-600" : "text-rose-500"}>
+                          <span className={delta > 0 ? "text-emerald-700" : "text-rose-700"}>
                             {" "}
                             {delta > 0 ? `+${delta}` : delta}
                           </span>
@@ -143,7 +154,7 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
                         {delta !== 0 && (
                           <span
                             className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-                              delta > 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-500"
+                              delta > 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
                             }`}
                           >
                             {delta > 0 ? <TrendingUp className="size-3" strokeWidth={2.4} /> : <TrendingDown className="size-3" strokeWidth={2.4} />}
@@ -157,8 +168,8 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
                   <button
                     onClick={() => remove(a.id)}
                     disabled={deleting === a.id}
-                    aria-label="Delete analysis"
-                    className="absolute right-3 bottom-3 rounded-lg p-2 text-neutral-300 opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-rose-50 hover:text-rose-500 disabled:opacity-40"
+                    aria-label={`Delete the ${a.top_role} report`}
+                    className="absolute right-3 bottom-3 rounded-lg p-2 text-neutral-400 transition-all duration-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40"
                   >
                     <Trash2 className={`size-4 ${deleting === a.id ? "animate-pulse" : ""}`} strokeWidth={2.2} />
                   </button>

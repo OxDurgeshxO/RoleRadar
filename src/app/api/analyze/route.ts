@@ -10,6 +10,7 @@ import { skillLabel } from "@/lib/skills";
 import { cleanResumeText } from "@/lib/clean";
 import { extractSkillsFromCleaned } from "@/lib/extract";
 import { fallbackStore } from "@/lib/store";
+import { logDbFailure, logFailure } from "@/lib/log";
 import type { RoleInput } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ const MIN_CHARS = 40;
 const MAX_CHARS = 25_000;
 
 export async function POST(req: Request) {
-  if (await isRateLimited(req)) {
+  if (await isRateLimited(req, "analyze")) {
     return NextResponse.json({ error: "Too many requests. Please wait a minute." }, { status: 429 });
   }
 
@@ -102,21 +103,30 @@ export async function POST(req: Request) {
         .returning({ id: analyses.id, createdAt: analyses.createdAt });
       analysisId = row.id;
       createdAtDate = row.createdAt;
-    } catch {
+    } catch (err) {
+      logDbFailure("saving an analysis to the database failed", err);
       // Database is offline — store seamlessly in memory store
       analysisId = crypto.randomUUID();
       createdAtDate = new Date();
-      await fallbackStore.set({
-        id: analysisId,
-        createdAt: createdAtDate,
-        resumeText,
-        resumeExcerpt,
-        extractedSkills,
-        targetRole: roadmapRole,
-        result: report,
-        topRole: top?.role_name ?? "—",
-        topScore: top?.match_score ?? 0,
-      });
+      try {
+        await fallbackStore.set({
+          id: analysisId,
+          createdAt: createdAtDate,
+          resumeText,
+          resumeExcerpt,
+          extractedSkills,
+          targetRole: roadmapRole,
+          result: report,
+          topRole: top?.role_name ?? "—",
+          topScore: top?.match_score ?? 0,
+        });
+      } catch (storeErr) {
+        logFailure("saving an analysis to KV failed", storeErr);
+        return NextResponse.json(
+          { error: "Reports can't be saved right now. Please try again later." },
+          { status: 503 },
+        );
+      }
     }
 
     const jar = await cookies();
@@ -136,7 +146,7 @@ export async function POST(req: Request) {
       result: report,
     });
   } catch (err) {
-    console.error("POST /api/analyze failed", err);
+    logFailure("POST /api/analyze failed", err);
     return NextResponse.json({ error: "Analysis failed. Please try again." }, { status: 500 });
   }
 }

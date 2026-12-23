@@ -31,6 +31,7 @@ export function RolesExplorer({ roles }: { roles: RoleInput[] }) {
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
+            aria-label="Search roles or skills"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search roles or skills (e.g. Python, AI, Docker, React)..."

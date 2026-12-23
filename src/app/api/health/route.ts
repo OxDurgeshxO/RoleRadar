@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { ROLE_SEEDS } from "@/db/roles-data";
 import { fallbackStore } from "@/lib/store";
+import { logDbFailure } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -10,12 +11,12 @@ export async function GET() {
   try {
     await db.execute(sql`select 1`);
     dbConnected = true;
-  } catch {
-    dbConnected = false;
+  } catch (err) {
+    logDbFailure("health check: database unreachable", err);
   }
 
   return Response.json({
-    status: "ok",
+    status: process.env.DATABASE_URL && !dbConnected ? "degraded" : "ok",
     database: {
       connected: dbConnected,
       mode: dbConnected ? "postgresql" : "in-memory-fallback",

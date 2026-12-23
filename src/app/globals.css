@@ -14,12 +14,9 @@
   --color-brand: #3e4fe0;
   --color-brand-deep: #2d3eb8;
 
-  --animate-marquee: marquee 46s linear infinite;
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
+  /* Small grey text. Tailwind's own values are too light to read on the paper background. */
+  --color-neutral-400: #666a72;
+  --color-neutral-500: #5b616b;
 }
 
 html {
@@ -99,6 +96,11 @@ body {
   font-size: 0.6875rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .panel-hover:hover { transform: none; }
 }
 
 @media print {

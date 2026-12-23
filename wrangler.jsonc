@@ -5,6 +5,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "roleradar",
   "main": ".open-next/worker.js",
+  // Keeps Worker logs. Never log resume text or other personal data (src/lib/log.ts).
+  "observability": { "enabled": true },
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

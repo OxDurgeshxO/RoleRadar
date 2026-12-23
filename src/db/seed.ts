@@ -5,6 +5,7 @@
 import { db } from "./index";
 import { roles } from "./schema";
 import { ROLE_SEEDS } from "./roles-data";
+import { logDbFailure } from "@/lib/log";
 import type { RoleInput } from "@/lib/types";
 
 let seeded = false;
@@ -24,7 +25,8 @@ export async function ensureRolesSeeded(): Promise<void> {
       await db.insert(roles).values(toInsert).onConflictDoNothing();
     }
     seeded = true;
-  } catch {
+  } catch (err) {
+    logDbFailure("seeding the roles failed", err);
     // Database is unavailable; continue gracefully using static in-memory catalog
   }
 }
@@ -42,7 +44,8 @@ export async function loadRoles(): Promise<RoleInput[]> {
         accent: r.accent,
       }));
     }
-  } catch {
+  } catch (err) {
+    logDbFailure("loading the roles failed", err);
     // Database connection failed — return verified static catalog
   }
   return ROLE_SEEDS;

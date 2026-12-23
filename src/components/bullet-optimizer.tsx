@@ -225,6 +225,7 @@ export function BulletOptimizer() {
       {/* Input */}
       <div className="mt-3">
         <textarea
+          aria-label="Resume bullet point"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Paste a bullet point from your resume (e.g. 'Built backend API with Node.js and PostgreSQL')..."

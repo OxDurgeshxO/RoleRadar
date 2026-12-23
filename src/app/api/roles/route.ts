@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { loadRoles } from "@/db/seed";
 import { skillLabel } from "@/lib/skills";
+import { logFailure } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function GET() {
       })),
     });
   } catch (err) {
-    console.error("GET /api/roles failed", err);
+    logFailure("GET /api/roles failed", err);
     return NextResponse.json({ error: "Could not load roles." }, { status: 500 });
   }
 }

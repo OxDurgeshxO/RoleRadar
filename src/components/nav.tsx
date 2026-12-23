@@ -15,24 +15,25 @@ export function Nav() {
   const pathname = usePathname();
   return (
     <header className="no-print sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" className="group flex items-center gap-2.5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-3 sm:px-8">
+        <Link href="/" aria-label="RoleRadar home" className="group flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-brand text-white transition-transform duration-300 group-hover:rotate-12">
             <Crosshair className="size-4.5" strokeWidth={2.2} />
           </span>
-          <span className="text-[17px] font-semibold tracking-tight text-ink">
+          <span className="hidden text-[17px] sm:inline font-semibold tracking-tight text-ink">
             Role<span className="text-brand">Radar</span>
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-1.5">
+        <nav className="flex items-center gap-0.5 sm:gap-1.5">
           {LINKS.map((l) => {
             const active = pathname.startsWith(l.href);
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 sm:px-4 ${
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-2 py-1.5 min-[360px]:px-2.5 text-[13px] font-medium transition-colors duration-200 sm:px-4 ${
                   active ? "bg-neutral-900/[0.06] text-ink" : "text-ink-soft hover:bg-neutral-900/[0.04] hover:text-ink"
                 }`}
               >
