@@ -31,10 +31,10 @@ export function CompareView() {
     fetch("/api/roles")
       .then((r) => r.json())
       .then((d) => {
-        const mapped = d.roles?.map((r: { name: string; description: string; required_skills: string[]; accent: string; required_count: number }) => ({
+        const mapped = d.roles?.map((r: { name: string; description: string; required_skill_ids: string[]; accent: string; required_count: number }) => ({
           name: r.name,
           description: r.description,
-          required: r.required_skills,
+          required: r.required_skill_ids,
           accent: r.accent,
         })) ?? [];
         setRoles(mapped);
