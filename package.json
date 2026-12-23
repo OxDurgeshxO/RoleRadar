@@ -16,7 +16,7 @@
   "dependencies": {
     "dotenv": "18.0.10",
     "drizzle-orm": "0.45.4",
-    "framer-motion": "^12.43.0",
+    "framer-motion": "^15.0.3",
     "lucide-react": "^1.76.0",
     "mammoth": "^1.12.3",
     "next": "16.5.3",
