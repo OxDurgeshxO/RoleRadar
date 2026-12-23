@@ -82,7 +82,7 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 | `/api/analyze` | POST | Score `resume_text`, optionally against `job_description` |
 | `/api/roles` | GET | Role catalog |
 | `/api/analyses` | GET | This browser's recent analyses |
-| `/api/analyses/:id` | GET, DELETE | Read one analysis; delete one of your own |
+| `/api/analyses/:id` | DELETE | Delete one of your own analyses |
 | `/api/analyses/:id/roadmap` | POST | Rebuild the roadmap for another role |
 | `/api/health` | GET | Status and storage mode |
 

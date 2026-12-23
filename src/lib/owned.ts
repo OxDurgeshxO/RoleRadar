@@ -12,6 +12,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // per process, and so is the random key.
 const KEY = process.env.COOKIE_SECRET || process.env.DATABASE_URL || randomBytes(32).toString("hex");
 
+if (process.env.NODE_ENV === "production" && !process.env.COOKIE_SECRET && !process.env.DATABASE_URL) {
+  console.error("COOKIE_SECRET is not set: visitors will lose their history and cannot delete reports.");
+}
+
 const sign = (ids: string) => createHmac("sha256", KEY).update(`${OWNED_COOKIE}:${ids}`).digest("base64url");
 
 /** Cookie format: `id.id.id:signature`. Anything not signed by us owns nothing. */

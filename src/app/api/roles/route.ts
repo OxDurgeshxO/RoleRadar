@@ -12,6 +12,7 @@ export async function GET() {
         name: r.name,
         description: r.description,
         accent: r.accent,
+        required_skill_ids: r.required,
         required_skills: r.required.map(skillLabel),
         required_count: r.required.length,
       })),
