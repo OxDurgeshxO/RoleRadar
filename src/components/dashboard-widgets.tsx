@@ -370,6 +370,7 @@ export function SkillSimulator({ roles, extractedIds }: { roles: RoleInput[]; ex
                 <button
                   key={c.id}
                   onClick={() => toggle(c.id)}
+                  aria-pressed={selected.has(c.id)}
                   className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 font-mono text-[12px] transition-all duration-200 ${
                     on
                       ? "border-brand bg-brand text-white shadow-[0_6px_16px_-6px_rgba(62,79,224,0.55)]"
@@ -378,7 +379,7 @@ export function SkillSimulator({ roles, extractedIds }: { roles: RoleInput[]; ex
                 >
                   {on && <Check className="size-3.5" strokeWidth={3} />}
                   {c.label}
-                  <span className={`text-[10px] ${on ? "text-white/75" : "text-brand/80"}`}>+{c.gain}</span>
+                  <span className={`text-[10px] ${on ? "text-white/75" : "text-brand"}`}>+{c.gain}</span>
                 </button>
               );
             })}
@@ -469,7 +470,7 @@ export function InsightSection({
         </p>
         <h2 className="text-display mt-3 text-3xl font-semibold text-ink sm:text-4xl">Where the points are hiding.</h2>
       </Reveal>
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_0.65fr]">
         <Reveal delay={0.05}>
           <CoverageMatrix roles={roles} extractedIds={extractedIds} order={order} />
         </Reveal>

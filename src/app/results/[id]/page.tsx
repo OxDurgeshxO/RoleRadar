@@ -7,6 +7,7 @@ import { analyses } from "@/db/schema";
 import { loadRoles } from "@/db/seed";
 import { analyzeAts } from "@/lib/ats";
 import { skillLabel } from "@/lib/skills";
+import { logDbFailure } from "@/lib/log";
 import { fallbackStore } from "@/lib/store";
 import type { AnalysisReport, StoredAnalysis } from "@/lib/types";
 import { ResultsView } from "@/components/results-view";
@@ -50,7 +51,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         resumeText: dbRow.resumeText,
       };
     }
-  } catch {
+  } catch (err) {
+    logDbFailure("reading a report failed", err);
     row = undefined;
   }
 

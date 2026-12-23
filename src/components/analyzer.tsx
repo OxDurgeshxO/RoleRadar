@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -197,7 +198,7 @@ export function Analyzer({
         </h1>
         <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
           Drop your resume file (PDF, DOCX or TXT) or paste plain text. RoleRadar extracts the text,
-          detects skills, scores {roles.length || "11"} job roles, and builds a learning roadmap from
+          detects skills, scores {roles.length || "several"} job roles, and builds a learning roadmap from
           your gaps.
         </p>
       </div>
@@ -224,8 +225,17 @@ export function Analyzer({
             </div>
           </div>
 
+          <p className="mt-4 text-[12.5px] leading-relaxed text-ink-soft">
+            When you run an analysis, the report and your full resume text are stored on our server for 30 days, then
+            deleted. You can delete them sooner from{" "}
+            <Link href="/history" className="font-medium text-brand underline underline-offset-2">
+              History
+            </Link>{" "}
+            in this browser. Leave out your address and phone number if you prefer.
+          </p>
+
           {/* --------------------- upload dropzone --------------------- */}
-          <div
+          <label
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);
@@ -235,10 +245,9 @@ export function Analyzer({
               e.preventDefault();
               setDragOver(false);
               const f = e.dataTransfer.files?.[0];
-              if (f) uploadFile(f);
+              if (f && !parsing) uploadFile(f);
             }}
-            onClick={() => !parsing && fileInputRef.current?.click()}
-            className={`group mt-4 flex cursor-pointer items-center gap-4 rounded-xl border border-dashed px-5 py-4 transition-all duration-300 ${
+            className={`group mt-4 flex cursor-pointer items-center gap-4 rounded-xl border border-dashed px-5 py-4 transition-all duration-300 focus-within:ring-2 focus-within:ring-brand ${
               dragOver
                 ? "border-brand/60 bg-brand/[0.06]"
                 : "border-neutral-300 bg-paper/60 hover:border-brand/40 hover:bg-brand/[0.03]"
@@ -248,10 +257,10 @@ export function Analyzer({
               ref={fileInputRef}
               type="file"
               accept=".pdf,.docx,.txt,.md"
-              className="hidden"
+              className="sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) uploadFile(f);
+                if (f && !parsing) uploadFile(f);
               }}
             />
             <span
@@ -261,7 +270,7 @@ export function Analyzer({
             >
               {parsing ? <Loader2 className="size-5 animate-spin" strokeWidth={2.2} /> : <FileUp className="size-5" strokeWidth={2} />}
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1" aria-live="polite">
               {parsing ? (
                 <p className="text-[13.5px] font-medium text-ink">Extracting text from your file…</p>
               ) : fileInfo ? (
@@ -271,12 +280,12 @@ export function Analyzer({
                     <span className="truncate">{fileInfo.name}</span>
                     <button
                       onClick={(e) => {
-                        e.stopPropagation();
+                        e.preventDefault(); // inside the label: do not open the file picker
                         setFileInfo(null);
                         setText("");
                       }}
                       aria-label="Clear uploaded file"
-                      className="rounded-full p-1 text-neutral-400 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                      className="rounded-full p-1 text-neutral-400 transition-colors hover:bg-rose-50 hover:text-rose-700"
                     >
                       <X className="size-3.5" strokeWidth={2.4} />
                     </button>
@@ -295,9 +304,9 @@ export function Analyzer({
                 </>
               )}
             </div>
-          </div>
+          </label>
           {uploadError && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-rose-500">
+            <p role="alert" className="mt-2.5 flex items-center gap-1.5 text-[12px] text-rose-700">
               <CircleAlert className="size-3.5 shrink-0" strokeWidth={2.2} />
               {uploadError}
             </p>
@@ -312,6 +321,7 @@ export function Analyzer({
 
           <div className="relative mt-4">
             <textarea
+              aria-label="Resume text"
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
@@ -328,7 +338,7 @@ export function Analyzer({
           </div>
 
           {charCount > 0 && charCount < MIN_CHARS && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-amber-600">
+            <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-amber-700">
               <CircleAlert className="size-3.5" strokeWidth={2.2} />
               Add at least {MIN_CHARS - charCount} more characters for a meaningful analysis.
             </p>
@@ -337,6 +347,7 @@ export function Analyzer({
           {/* cleaned preview */}
           <button
             onClick={() => setShowCleaned((v) => !v)}
+            aria-expanded={showCleaned}
             className="mt-4 flex items-center gap-2 text-[12.5px] font-medium text-ink-soft transition-colors hover:text-ink"
           >
             <Braces className="size-3.5 text-brand" strokeWidth={2.2} />
@@ -362,12 +373,13 @@ export function Analyzer({
 
           {/* target role / custom job description */}
           <div className="mt-5">
-            <div className="flex items-center justify-between">
-              <label className="kicker text-[10px] text-neutral-400">target matching mode</label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="kicker text-[10px] text-neutral-400">target matching mode</p>
               <div className="flex items-center gap-1 rounded-full border border-line bg-paper p-0.5">
                 <button
                   type="button"
                   onClick={() => setTargetMode("catalog")}
+                  aria-pressed={targetMode === "catalog"}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     targetMode === "catalog"
                       ? "bg-ink text-white"
@@ -379,6 +391,7 @@ export function Analyzer({
                 <button
                   type="button"
                   onClick={() => setTargetMode("custom_jd")}
+                  aria-pressed={targetMode === "custom_jd"}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     targetMode === "custom_jd"
                       ? "bg-ink text-white"
@@ -394,6 +407,7 @@ export function Analyzer({
               <div className="mt-2.5">
                 <div className="relative">
                   <select
+                    aria-label="Target role"
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value)}
                     className="w-full appearance-none rounded-xl border border-line bg-surface px-4 py-3 text-[13.5px] text-ink focus:border-brand/40 focus:ring-2 focus:ring-brand/10 focus:outline-none"
@@ -434,6 +448,7 @@ export function Analyzer({
                   ))}
                 </div>
                 <textarea
+                  aria-label="Job description"
                   value={customJd}
                   onChange={(e) => {
                     setCustomJd(e.target.value);
@@ -484,7 +499,7 @@ export function Analyzer({
               )}
             </button>
             {error && (
-              <p className="flex items-center gap-1.5 text-[12.5px] text-rose-500">
+              <p role="alert" className="flex items-center gap-1.5 text-[12.5px] text-rose-700">
                 <CircleAlert className="size-3.5" strokeWidth={2.2} />
                 {error}
               </p>

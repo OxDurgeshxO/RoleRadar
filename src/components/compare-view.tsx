@@ -75,6 +75,7 @@ export function CompareView() {
         <div className="panel p-5">
           <p className="kicker text-[10px] text-neutral-400">old version</p>
           <textarea
+            aria-label="Old resume text"
             value={oldText}
             onChange={(e) => setOldText(e.target.value)}
             placeholder="Paste your old resume text here..."
@@ -88,6 +89,7 @@ export function CompareView() {
         <div className="panel p-5">
           <p className="kicker text-[10px] text-neutral-400">new version</p>
           <textarea
+            aria-label="New resume text"
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             placeholder="Paste your updated resume text here..."
@@ -133,7 +135,7 @@ export function CompareView() {
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-display text-3xl font-semibold text-ink">{result.newSkillCount}</span>
                 {result.newSkillCount !== result.oldSkillCount && (
-                  <span className={`flex items-center gap-0.5 font-mono text-sm font-semibold ${result.newSkillCount > result.oldSkillCount ? "text-emerald-600" : "text-rose-500"}`}>
+                  <span className={`flex items-center gap-0.5 font-mono text-sm font-semibold ${result.newSkillCount > result.oldSkillCount ? "text-emerald-700" : "text-rose-700"}`}>
                     {result.newSkillCount > result.oldSkillCount ? <Plus className="size-3" strokeWidth={3} /> : <Minus className="size-3" strokeWidth={3} />}
                     {Math.abs(result.newSkillCount - result.oldSkillCount)}
                   </span>
@@ -145,13 +147,13 @@ export function CompareView() {
             <div className="panel p-5">
               <p className="kicker text-[10px] text-neutral-400">average improvement</p>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className={`text-display text-3xl font-semibold ${result.overallImprovement >= 0 ? "text-emerald-600" : "text-rose-500"}`}>
+                <span className={`text-display text-3xl font-semibold ${result.overallImprovement >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
                   {result.overallImprovement >= 0 ? "+" : ""}{result.overallImprovement}%
                 </span>
                 {result.overallImprovement > 0 ? (
                   <TrendingUp className="size-5 text-emerald-500" strokeWidth={2.2} />
                 ) : result.overallImprovement < 0 ? (
-                  <TrendingDown className="size-5 text-rose-500" strokeWidth={2.2} />
+                  <TrendingDown className="size-5 text-rose-700" strokeWidth={2.2} />
                 ) : null}
               </div>
               <p className="mt-1 text-[11px] text-neutral-500">across all roles</p>
@@ -163,7 +165,7 @@ export function CompareView() {
                 {result.bestImprovedRole?.roleName ?? "—"}
               </p>
               {result.bestImprovedRole && result.bestImprovedRole.delta !== 0 && (
-                <p className={`mt-1 font-mono text-sm font-semibold ${result.bestImprovedRole.delta > 0 ? "text-emerald-600" : "text-rose-500"}`}>
+                <p className={`mt-1 font-mono text-sm font-semibold ${result.bestImprovedRole.delta > 0 ? "text-emerald-700" : "text-rose-700"}`}>
                   {result.bestImprovedRole.delta > 0 ? "+" : ""}{result.bestImprovedRole.delta}% ({result.bestImprovedRole.oldScore}% → {result.bestImprovedRole.newScore}%)
                 </p>
               )}
@@ -188,7 +190,7 @@ export function CompareView() {
 
             <div className="panel p-6">
               <div className="flex items-center gap-2">
-                <CircleMinus className="size-4 text-rose-500" strokeWidth={2.2} />
+                <CircleMinus className="size-4 text-rose-700" strokeWidth={2.2} />
                 <p className="text-[14px] font-semibold text-ink">Skills Removed ({result.removedSkills.length})</p>
               </div>
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -220,7 +222,7 @@ export function CompareView() {
                       <ArrowRight className="size-3 text-neutral-300" strokeWidth={2.5} />
                       <span className="font-semibold text-ink">{change.newScore}%</span>
                       {change.delta !== 0 && (
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${change.delta > 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-500"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${change.delta > 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
                           {change.delta > 0 ? "+" : ""}{change.delta}
                         </span>
                       )}

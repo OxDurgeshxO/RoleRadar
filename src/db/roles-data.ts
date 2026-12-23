@@ -1,7 +1,7 @@
 // The manually verified target-role catalog used by the matching engine.
 // `required` lists canonical skill ids from src/lib/skills.ts.
 
-import type { RoleInput } from "@/lib/types";
+import type { RoleInput } from "../lib/types";
 
 export const ROLE_SEEDS: RoleInput[] = [
   {

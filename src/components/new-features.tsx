@@ -50,7 +50,7 @@ export function SuggestionsPanel({
   };
 
   const priorityIcons = {
-    high: <AlertTriangle className="size-4 text-rose-500" strokeWidth={2.2} />,
+    high: <AlertTriangle className="size-4 text-rose-700" strokeWidth={2.2} />,
     medium: <Lightbulb className="size-4 text-amber-500" strokeWidth={2.2} />,
     low: <Sparkles className="size-4 text-neutral-400" strokeWidth={2.2} />,
   };
@@ -77,7 +77,7 @@ export function SuggestionsPanel({
 
       {suggestions.length === 0 ? (
         <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-          <Sparkles className="size-5 text-emerald-600" strokeWidth={2} />
+          <Sparkles className="size-5 text-emerald-700" strokeWidth={2} />
           <p className="text-[13px] text-emerald-700">Your resume looks well-structured! Keep iterating based on feedback.</p>
         </div>
       ) : (
@@ -110,6 +110,7 @@ export function SuggestionsPanel({
           {suggestions.length > 4 && (
             <button
               onClick={() => setShowAll(!showAll)}
+              aria-expanded={showAll}
               className="mt-4 flex items-center gap-1.5 text-[13px] font-medium text-brand transition-colors hover:text-brand-deep"
             >
               {showAll ? "Show less" : `Show ${suggestions.length - 4} more suggestions`}
@@ -203,9 +204,9 @@ export function CertificationsPanel({
   );
 
   const difficultyColors = {
-    beginner: "text-emerald-600 bg-emerald-50 border-emerald-200",
-    intermediate: "text-amber-600 bg-amber-50 border-amber-200",
-    advanced: "text-rose-600 bg-rose-50 border-rose-200",
+    beginner: "text-emerald-700 bg-emerald-50 border-emerald-200",
+    intermediate: "text-amber-700 bg-amber-50 border-amber-200",
+    advanced: "text-rose-700 bg-rose-50 border-rose-200",
   };
 
   return (
@@ -237,7 +238,7 @@ export function CertificationsPanel({
               className="rounded-xl border border-line bg-paper/50 p-4"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[13px] font-semibold text-ink">{cert.name}</p>
                     <span className={`rounded-full border px-2 py-0.5 text-[9px] font-medium uppercase ${difficultyColors[cert.difficulty]}`}>
@@ -246,12 +247,12 @@ export function CertificationsPanel({
                   </div>
                   <p className="mt-0.5 text-[11px] text-neutral-500">{cert.provider}</p>
                   <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">{cert.description}</p>
-                  <div className="mt-2 flex items-center gap-3">
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
                     <span className="flex items-center gap-1 text-[11px] text-neutral-400">
                       <Clock className="size-3" strokeWidth={2.2} />
                       ~{cert.estimatedHours}h
                     </span>
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap gap-1">
                       {cert.relevantSkills.slice(0, 3).map((s) => (
                         <SkillChip key={s} label={s} tone="accent" className="text-[9px] py-0.5 px-1.5" />
                       ))}
@@ -298,7 +299,7 @@ export function SkillRadarPanel({
           >
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-[12.5px] font-medium text-ink">{role.name}</span>
-              <span className="font-mono text-[12px] font-semibold" style={{ color: role.accent }}>
+              <span className="font-mono text-[12px] font-semibold text-ink">
                 {role.score}%
               </span>
             </div>

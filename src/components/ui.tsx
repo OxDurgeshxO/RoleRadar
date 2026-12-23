@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { motion, useInView, useSpring, useTransform } from "framer-motion";
+import { motion, useInView, useReducedMotion, useSpring, useTransform } from "framer-motion";
 
 /* ---------- skill chips (light theme) ---------- */
 
@@ -10,7 +10,7 @@ export type ChipTone = "present" | "partial" | "missing" | "neutral" | "accent";
 const TONE_STYLES: Record<ChipTone, string> = {
   present: "border-emerald-200 bg-emerald-50 text-emerald-700",
   partial: "border-amber-200 bg-amber-50 text-amber-700",
-  missing: "border-rose-200 bg-rose-50 text-rose-600",
+  missing: "border-rose-200 bg-rose-50 text-rose-700",
   neutral: "border-line bg-paper text-ink-soft",
   accent: "border-brand/25 bg-brand/[0.06] text-brand-deep",
 };
@@ -55,9 +55,12 @@ export function ScoreRing({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const spring = useSpring(0, { stiffness: 55, damping: 18 });
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
-    if (inView) spring.set(score);
-  }, [inView, score, spring]);
+    if (!inView) return;
+    if (reduceMotion) spring.jump(score);
+    else spring.set(score);
+  }, [inView, score, spring, reduceMotion]);
 
   const rounded = useTransform(spring, (v) => Math.round(v));
   const r = (size - stroke) / 2;

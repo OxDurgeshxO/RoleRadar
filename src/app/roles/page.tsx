@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Job Roles — RoleRadar",
-  description: "The curated catalog of target roles and their verified required skills.",
+  description: "The curated catalog of target roles and their required skills.",
 };
 
 export default async function RolesPage() {
