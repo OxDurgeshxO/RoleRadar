@@ -20,6 +20,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { AtsReport } from "@/lib/ats";
+import { reportDate, reportDateTime } from "@/lib/date";
 import type { RoleInput, StoredAnalysis } from "@/lib/types";
 import { Kicker, Reveal, ScoreBar, ScoreRing, SkillChip } from "./ui";
 import { BulletOptimizer } from "./bullet-optimizer";
@@ -105,7 +106,7 @@ export function ResultsView({
   function generateMarkdown(): string {
     const topRole = result.recommended_roles[0]?.role_name ?? "Top Role";
     const topScore = result.recommended_roles[0]?.match_score ?? 0;
-    const date = new Date(analysis.created_at).toLocaleDateString();
+    const date = reportDate(analysis.created_at);
 
     let md = `# RoleRadar Resume Report\n\n`;
     md += `**Date:** ${date}  \n`;
@@ -174,10 +175,7 @@ export function ResultsView({
 
   const top = result.recommended_roles[0];
   const topAnalysis = result.role_analysis.find((r) => r.role_name === top?.role_name);
-  const dateStr = new Date(analysis.created_at).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const dateStr = reportDateTime(analysis.created_at);
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-12 pb-24 sm:px-8">

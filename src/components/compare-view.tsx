@@ -15,7 +15,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { compareResumes, type ComparisonResult } from "@/lib/comparison";
+import { compareResumes, rolesFromApi, type ComparisonResult } from "@/lib/comparison";
 import type { RoleInput } from "@/lib/types";
 import { Kicker, Reveal, ScoreBar, SkillChip } from "./ui";
 
@@ -30,15 +30,7 @@ export function CompareView() {
   useEffect(() => {
     fetch("/api/roles")
       .then((r) => r.json())
-      .then((d) => {
-        const mapped = d.roles?.map((r: { name: string; description: string; required_skill_ids: string[]; accent: string; required_count: number }) => ({
-          name: r.name,
-          description: r.description,
-          required: r.required_skill_ids,
-          accent: r.accent,
-        })) ?? [];
-        setRoles(mapped);
-      })
+      .then((d) => setRoles(rolesFromApi(d)))
       .catch(() => {});
   }, []);
 

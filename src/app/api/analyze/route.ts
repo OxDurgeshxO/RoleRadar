@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { isRateLimited } from "@/lib/rate-limit";
+import { dailyLimitReached, isRateLimited } from "@/lib/rate-limit";
 import { addOwned, OWNED_COOKIE } from "@/lib/owned";
 import { db } from "@/db";
 import { analyses } from "@/db/schema";
@@ -51,6 +51,14 @@ export async function POST(req: Request) {
   }
   const targetRole = typeof targetRoleRaw === "string" && targetRoleRaw.trim() ? targetRoleRaw.trim() : null;
   const customJd = typeof jobDescription === "string" && jobDescription.trim().length >= 40 ? jobDescription.trim() : null;
+
+  const dailyLimit = await dailyLimitReached(req);
+  if (dailyLimit !== null) {
+    return NextResponse.json(
+      { error: `You've reached today's limit of ${dailyLimit} analyses. Please try again tomorrow.` },
+      { status: 429 },
+    );
+  }
 
   try {
     let roles: RoleInput[] = await loadRoles();

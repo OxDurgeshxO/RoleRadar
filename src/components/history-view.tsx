@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Clock3, FileSearch, LineChart, Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { dayMonth, reportDate, reportDateTime } from "@/lib/date";
 import type { AnalysisListItem } from "@/lib/types";
 import { Kicker, ScoreRing } from "./ui";
 
@@ -114,10 +115,10 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
                         className={`w-full max-w-10 rounded-t-lg transition-colors ${
                           isLatest ? "bg-brand" : "bg-neutral-200 group-hover:bg-brand/40"
                         }`}
-                        title={`${a.top_role} — ${a.top_score}% · ${new Date(a.created_at).toLocaleDateString()}`}
+                        title={`${a.top_role} — ${a.top_score}% · ${reportDate(a.created_at)}`}
                       />
                       <span className="mt-2 hidden font-mono text-[9px] text-neutral-400 sm:block">
-                        {new Date(a.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                        {dayMonth(a.created_at)}
                       </span>
                     </div>
                   );
@@ -147,7 +148,7 @@ export function HistoryView({ items }: { items: AnalysisListItem[] }) {
                       </p>
                       <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-neutral-500">
                         <Clock3 className="size-3" strokeWidth={2.2} />
-                        {new Date(a.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                        {reportDateTime(a.created_at)}
                       </p>
                       <div className="mt-1.5 flex items-center gap-2">
                         <span className="font-mono text-[11px] text-neutral-400">{a.skill_count} skills</span>

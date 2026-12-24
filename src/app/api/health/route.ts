@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { sql } from "drizzle-orm";
+import { analyses } from "@/db/schema";
 import { ROLE_SEEDS } from "@/db/roles-data";
 import { fallbackStore } from "@/lib/store";
 import { logDbFailure } from "@/lib/log";
@@ -9,10 +9,11 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   let dbConnected = false;
   try {
-    await db.execute(sql`select 1`);
+    // Reads the table, so a database without tables (`npm run db:push` not run) is not reported as working.
+    await db.select({ id: analyses.id }).from(analyses).limit(1);
     dbConnected = true;
   } catch (err) {
-    logDbFailure("health check: database unreachable", err);
+    logDbFailure("health check: database unreachable or without tables", err);
   }
 
   return Response.json({

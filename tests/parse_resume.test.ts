@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { deflateRawSync } from "node:zlib";
 import { POST } from "../src/app/api/parse-resume/route";
 
 // A minimal Word file with one line of text, kept inline so the repo holds no binaries.
@@ -35,6 +36,43 @@ test("parse-resume: reads the text of a Word file", async () => {
 test("parse-resume: a broken Word file gets a clear 422", async () => {
   const res = await upload("resume.docx", new Uint8Array([1, 2, 3]));
   assert.equal(res.status, 422);
+});
+
+/** A zip with one entry that holds `content` but claims to unpack to `claimed` bytes. */
+function zipBomb(content: Buffer, claimed: number): Uint8Array<ArrayBuffer> {
+  const name = Buffer.from("word/document.xml");
+  const packed = deflateRawSync(content);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(8, 8);
+  local.writeUInt32LE(packed.length, 18);
+  local.writeUInt32LE(claimed, 22);
+  local.writeUInt16LE(name.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(8, 10);
+  central.writeUInt32LE(packed.length, 20);
+  central.writeUInt32LE(claimed, 24);
+  central.writeUInt16LE(name.length, 28);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(1, 8);
+  end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(central.length + name.length, 12);
+  end.writeUInt32LE(local.length + name.length + packed.length, 16);
+  return new Uint8Array(Buffer.concat([local, name, packed, central, name, end]));
+}
+
+test("parse-resume: a small Word file that unpacks to a huge one is refused, even if it lies about its size", async () => {
+  const spaces = Buffer.alloc(50 * 1024 * 1024, " ");
+  const tags = Buffer.from("<w:p></w:p>".repeat(60_000)); // under 1 MB, but too much memory once parsed
+  for (const [content, claimed] of [[spaces, spaces.length], [spaces, 100], [tags, tags.length]] as const) {
+    const bytes = zipBomb(content, claimed);
+    assert.ok(bytes.length < 100_000);
+    const res = await upload("resume.docx", bytes);
+    assert.equal(res.status, 413);
+    assert.match((await res.json()).error, /too large once unpacked/);
+  }
 });
 
 /** A plain PDF with one line of text per page. */
