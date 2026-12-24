@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+// Relative imports: the test build does not resolve the "@/" alias.
+import { logFailure } from "../../../lib/log";
+import { isRateLimited } from "../../../lib/rate-limit";
+import { assertUnzippedSize, ZipTooLargeError } from "../../../lib/zip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,6 +11,10 @@ const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 const MIN_TEXT = 30;
 // No resume is this long; stops a crafted PDF from tying up the function page after page.
 const MAX_PDF_PAGES = 20;
+// A .docx is a zip, and a tiny one can unpack to gigabytes. Photos barely shrink, so a real 5 MB file fits.
+const MAX_UNZIPPED = 10 * 1024 * 1024; // 10 MB
+// Measured: this much markup parses within a Worker's 128 MB of memory, 150,000 does not.
+const MAX_WORD_MARKUP = 100_000;
 
 /**
  * Extracts raw text from an uploaded resume file (PDF, DOCX, TXT/MD).
@@ -14,6 +22,10 @@ const MAX_PDF_PAGES = 20;
  * analysis pipeline itself.
  */
 export async function POST(req: Request) {
+  if (await isRateLimited(req, "parse")) {
+    return NextResponse.json({ error: "Too many uploads. Please wait a minute." }, { status: 429 });
+  }
+
   let form: FormData;
   try {
     form = await req.formData();
@@ -42,10 +54,12 @@ export async function POST(req: Request) {
       // unpdf ships a serverless pdf.js build with no native addons, so it runs on
       // Node and on Cloudflare Workers alike.
       const { extractText } = await import("unpdf");
-      const out = await extractText(new Uint8Array(buffer));
-      text = out.text.slice(0, MAX_PDF_PAGES).join("");
+      const firstPages = Array.from({ length: MAX_PDF_PAGES }, (_, i) => i + 1); // unpdf skips pages past the end
+      const out = await extractText(new Uint8Array(buffer), { pages: firstPages });
+      text = out.text.join("");
       pages = out.totalPages;
     } else if (name.endsWith(".docx")) {
+      assertUnzippedSize(buffer, MAX_UNZIPPED, MAX_WORD_MARKUP);
       const mammoth = await import("mammoth");
       const out = await mammoth.extractRawText({ buffer });
       text = out.value;
@@ -60,7 +74,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unsupported file type. Upload a PDF, DOCX, or TXT file." }, { status: 415 });
     }
   } catch (err) {
-    console.error("parse-resume failed", err);
+    if (err instanceof ZipTooLargeError) {
+      return NextResponse.json(
+        { error: "That Word file is too large once unpacked. Try a PDF, or copy-paste the text instead." },
+        { status: 413 },
+      );
+    }
+    logFailure(`parse-resume failed (${name.split(".").pop()})`, err);
     return NextResponse.json(
       { error: "We couldn't read that file — it may be corrupted or protected. Try copy-pasting the text instead." },
       { status: 422 },

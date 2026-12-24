@@ -39,5 +39,8 @@ jobs:
       - name: Build Next.js production bundle
         run: npm run build
 
+      - name: Test the built app
+        run: npm run test:smoke
+
       - name: Report client bundle size
         run: npm run size

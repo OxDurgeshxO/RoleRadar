@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/nav";
+import { ReducedMotion } from "@/components/motion-config";
 import { Footer } from "@/components/footer";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
@@ -27,9 +28,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="absolute right-[-14%] bottom-[-10%] h-[560px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(62,79,224,0.05),transparent)]" />
         </div>
         <div className="noise-overlay" aria-hidden />
-        <Nav />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
+        <ReducedMotion>
+          <Nav />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+        </ReducedMotion>
       </body>
     </html>
   );

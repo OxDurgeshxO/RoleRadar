@@ -18,13 +18,20 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-No database is required. Without `DATABASE_URL`, analyses are kept in memory and are lost when the server restarts. To persist them, copy `.env.example` to `.env.local` and set `DATABASE_URL` to a PostgreSQL connection string.
+No database is required. Without `DATABASE_URL`, analyses are kept in memory and are lost when the server restarts. To persist them (with no expiry), copy `.env.example` to `.env.local` and set `DATABASE_URL` to a PostgreSQL connection string. Then create the tables once, and again after a change to `src/db/schema.ts`:
+
+```bash
+npm run db:push
+```
+
+`/api/health` shows `"mode": "postgresql"` when the tables are there. Until then, analyses still go to memory and the server logs the error.
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:smoke  # starts the built app and checks it end to end
 ```
 
 ## Architecture
@@ -66,7 +73,7 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 
 **Result: 10 of 10 fixtures in the expected band.** An ordering check also passes: a complete resume (100) outranks the same resume without numbers (75).
 
-`npm test` runs this set, tests for the vector-similarity, prerequisite-ordering and history-ownership utilities (20 of 20 reported by the Node test runner), and an end-to-end ATS script (strong sample 100/100, weak sample 15/100).
+`npm test` runs this set, tests for the vector-similarity, prerequisite-ordering and history-ownership, upload, rate-limit, date and logging code, and an end-to-end ATS script (strong sample 100/100, weak sample 15/100).
 
 ### What these numbers do not show
 
@@ -78,13 +85,17 @@ The ATS scorer has a labelled regression set in [`tests/ats_eval.test.ts`](tests
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/api/parse-resume` | POST | Extract text from an uploaded file (max 5 MB; first 20 pages of a PDF) |
-| `/api/analyze` | POST | Score `resume_text`, optionally against `job_description` |
+| `/api/parse-resume` | POST | Extract text from an uploaded file (max 5 MB; first 20 pages of a PDF; Word files up to 10 MB unpacked; 10 uploads a minute) |
+| `/api/analyze` | POST | Score `resume_text`, optionally against `job_description` (10 a minute, 20 a day per visitor) |
 | `/api/roles` | GET | Role catalog |
 | `/api/analyses` | GET | This browser's recent analyses |
 | `/api/analyses/:id` | DELETE | Delete one of your own analyses |
 | `/api/analyses/:id/roadmap` | POST | Rebuild the roadmap for another role |
 | `/api/health` | GET | Status and storage mode |
+
+On the live demo, each report and its full resume text are stored in Cloudflare KV for 30 days, then deleted. You can delete them sooner from the History page. A self-hosted PostgreSQL database keeps them until you delete them, so change the notices in `analyzer.tsx` and `history-view.tsx` if you use one.
+
+The daily limit on `/api/analyze` applies on Cloudflare only. It keeps one count per IP address in KV, under a hash of the address, for one day. KV counts are approximate, so a visitor can go slightly over. Set the `DAILY_ANALYSIS_LIMIT` variable to change it, or to `0` to turn it off.
 
 There are no accounts. A signed httpOnly cookie remembers which analyses your browser created, and history and delete are limited to those. A report link works for anyone you share it with, so treat it as private.
 

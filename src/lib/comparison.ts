@@ -30,6 +30,18 @@ export interface ComparisonResult {
   bestImprovedRole: RoleScoreChange | null;
 }
 
+/** The scoring roles from a `/api/roles` reply. Scores need skill ids; the reply also has display labels. */
+export function rolesFromApi(reply: {
+  roles?: { name: string; description: string; required_skill_ids: string[]; accent: string }[];
+}): RoleInput[] {
+  return (reply.roles ?? []).map((r) => ({
+    name: r.name,
+    description: r.description,
+    required: r.required_skill_ids,
+    accent: r.accent,
+  }));
+}
+
 export function compareResumes(
   oldText: string,
   newText: string,

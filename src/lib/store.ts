@@ -30,10 +30,11 @@ interface KVLike {
 }
 
 const KV_PREFIX = "analysis:";
-const KV_TTL_SECONDS = 60 * 60 * 24 * 30; // keep analyses for 30 days
+// 30 days. The upload form and the history page tell visitors this, so change them together.
+const KV_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 /** The ANALYSES KV binding on Cloudflare Workers, or undefined anywhere else. */
-async function getKV(): Promise<KVLike | undefined> {
+export async function getKV(): Promise<KVLike | undefined> {
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     return (getCloudflareContext().env as { ANALYSES?: KVLike }).ANALYSES;
@@ -60,11 +61,12 @@ class FallbackStore {
   }
 
   async set(record: FallbackAnalysisRecord): Promise<void> {
-    this.remember(record);
+    // KV first: if it fails, the caller reports an error and no copy may stay in memory.
     const kv = await getKV();
     if (kv) {
       await kv.put(KV_PREFIX + record.id, JSON.stringify(record), { expirationTtl: KV_TTL_SECONDS });
     }
+    this.remember(record);
   }
 
   async get(id: string): Promise<FallbackAnalysisRecord | undefined> {

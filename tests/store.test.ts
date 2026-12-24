@@ -60,3 +60,17 @@ test("store: with KV another instance (empty memory) still finds the record", as
     delete g[CONTEXT];
   }
 });
+
+test("store: a failed KV write is reported and leaves no copy in memory", async () => {
+  const put = async () => {
+    throw new Error("KV put() limit exceeded for the day.");
+  };
+  g[CONTEXT] = { env: { ANALYSES: { ...fakeKV, put } }, cf: {}, ctx: {} };
+  try {
+    clearMemory();
+    await assert.rejects(fallbackStore.set(record("kv-full", 4000)));
+    assert.equal(fallbackStore.count(), 0);
+  } finally {
+    delete g[CONTEXT];
+  }
+});

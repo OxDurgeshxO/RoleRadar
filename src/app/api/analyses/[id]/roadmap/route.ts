@@ -7,6 +7,7 @@ import { matchRole } from "@/lib/match";
 import { buildRoadmap } from "@/lib/roadmap";
 import { skillLabel } from "@/lib/skills";
 import { fallbackStore } from "@/lib/store";
+import { logDbFailure, logFailure } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,8 @@ export async function POST(req: Request, ctx: Ctx) {
   try {
     const [row] = await db.select().from(analyses).where(eq(analyses.id, id)).limit(1);
     if (row) extractedSkills = row.extractedSkills;
-  } catch {
+  } catch (err) {
+    logDbFailure("reading an analysis failed", err);
     // Database connection failed
   }
 
@@ -54,7 +56,7 @@ export async function POST(req: Request, ctx: Ctx) {
       learning_roadmap: buildRoadmap(match.roleName, match.missing, match.partial),
     });
   } catch (err) {
-    console.error("POST /api/analyses/[id]/roadmap failed", err);
+    logFailure("POST /api/analyses/[id]/roadmap failed", err);
     return NextResponse.json({ error: "Could not rebuild the roadmap." }, { status: 500 });
   }
 }

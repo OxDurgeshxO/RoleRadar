@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { analyses } from "@/db/schema";
 import { OWNED_COOKIE, parseOwned } from "./owned";
 import { fallbackStore } from "./store";
+import { logDbFailure } from "./log";
 import type { AnalysisListItem } from "./types";
 
 /** Past analyses of the current visitor only, from the database and the in-memory fallback. */
@@ -31,7 +32,8 @@ export async function listOwnAnalyses(): Promise<AnalysisListItem[]> {
       .from(analyses)
       .where(inArray(analyses.id, ids))
       .orderBy(desc(analyses.createdAt));
-  } catch {
+  } catch (err) {
+    logDbFailure("reading the history failed", err);
     // Database connection failed — fall through to in-memory store
   }
 

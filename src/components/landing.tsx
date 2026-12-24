@@ -16,27 +16,23 @@ import {
   ShieldCheck,
   Sigma,
 } from "lucide-react";
-import type { RoleInput } from "@/lib/types";
-import { Kicker, Reveal, ScoreBar, ScoreRing, SkillChip } from "./ui";
+import type { SampleReport } from "@/lib/sample-report";
+import type { RoleInput, SkillStatus } from "@/lib/types";
+import { Kicker, Reveal, ScoreBar, ScoreRing } from "./ui";
 
-const DEMO_BARS = [
-  { label: "machine learning", score: 100, tone: "present" as const },
-  { label: "scikit-learn", score: 100, tone: "present" as const },
-  { label: "fastapi", score: 50, tone: "partial" as const },
-  { label: "docker", score: 0, tone: "missing" as const },
-];
+const SKILL_SCORE: Record<SkillStatus, number> = { present: 100, partial: 50, missing: 0 };
 
-const MARQUEE_SKILLS = [
+const STRIP_SKILLS = [
   "python", "sql", "pandas", "power bi", "react", "fastapi", "docker", "mlflow",
   "kubernetes", "nlp", "transformers", "excel", "node.js", "ci/cd", "tableau", "spark",
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const STATUS_TEXT: Record<string, string> = { present: "have", partial: "part", missing: "gap" };
-const STATUS_COLOR: Record<string, string> = { present: "#10b981", partial: "#f59e0b", missing: "#f43f5e" };
+const STATUS_TEXT: Record<SkillStatus, string> = { present: "have", partial: "part", missing: "gap" };
+const STATUS_COLOR: Record<SkillStatus, string> = { present: "#047857", partial: "#b45309", missing: "#be123c" };
 
-export function Landing({ roles }: { roles: RoleInput[] }) {
+export function Landing({ roles, sample }: { roles: RoleInput[]; sample: SampleReport }) {
   return (
     <div>
       {/* ------------------------------ HERO ------------------------------ */}
@@ -86,7 +82,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
               <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
             </Link>
             <Link
-              href="/analyze?sample=ml"
+              href={`/analyze?sample=${sample.sampleId}`}
               className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-6 py-3 text-sm font-medium text-ink transition-colors duration-200 hover:border-neutral-300 hover:bg-neutral-50"
             >
               Try a sample resume
@@ -101,7 +97,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
             className="mt-9 grid max-w-md grid-cols-3 gap-3 border-t border-line pt-6"
           >
             {[
-              { v: `${roles.length}`, l: "verified job roles" },
+              { v: `${roles.length}`, l: "job roles" },
               { v: "70+", l: "tracked skills" },
               { v: "100%", l: "transparent scoring" },
             ].map((s) => (
@@ -122,57 +118,53 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
         >
           <div className="absolute top-0 right-0 h-1 w-full bg-gradient-to-r from-brand/0 via-brand/30 to-brand/0" />
           <div className="flex items-center justify-between">
-            <p className="kicker text-[10px] text-neutral-400">sample report · live preview</p>
+            <p className="kicker text-[10px] text-neutral-400">sample report</p>
             <ScanSearch className="size-4 text-brand" strokeWidth={2} />
           </div>
 
           <div className="mt-5 flex items-center gap-6">
-            <ScoreRing score={72} size={128} stroke={9} sublabel="match score" />
+            <ScoreRing score={sample.score} size={128} stroke={9} sublabel="match score" />
             <div className="min-w-0">
-              <p className="text-display text-lg leading-tight font-semibold text-ink">Machine Learning Engineer</p>
+              <p className="text-display text-lg leading-tight font-semibold text-ink">{sample.roleName}</p>
               <p className="mt-1.5 text-[12.5px] leading-snug text-neutral-500">
-                Top match for the sample resume — production deployment skills are the main gap.
+                Top match for the &ldquo;{sample.sampleTitle}&rdquo; sample resume, scored by the same rules as yours.
               </p>
-              <div className="mt-3 flex gap-1.5">
-                <SkillChip label="python" tone="present" />
-                <SkillChip label="docker" tone="missing" />
-              </div>
             </div>
           </div>
 
           <div className="mt-6 space-y-3 border-t border-line-soft pt-5">
-            {DEMO_BARS.map((b, i) => (
+            {sample.skills.map((b, i) => (
               <div key={b.label} className="flex items-center gap-3">
                 <span className="w-28 shrink-0 font-mono text-[11px] text-ink-soft">{b.label}</span>
-                <ScoreBar score={b.score} delay={0.35 + i * 0.12} color={STATUS_COLOR[b.tone]} />
+                <ScoreBar score={SKILL_SCORE[b.status]} delay={0.35 + i * 0.12} color={STATUS_COLOR[b.status]} />
                 <span
                   className="w-10 shrink-0 text-right font-mono text-[10px] uppercase"
-                  style={{ color: STATUS_COLOR[b.tone] }}
+                  style={{ color: STATUS_COLOR[b.status] }}
                 >
-                  {STATUS_TEXT[b.tone]}
+                  {STATUS_TEXT[b.status]}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 rounded-xl border border-brand/15 bg-brand/[0.05] p-4">
-            <p className="kicker text-[9px] text-brand">next up · week 1</p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink">
-              FastAPI REST API basics — wrap one of your existing ML models as a JSON endpoint.
-            </p>
-          </div>
+          {sample.nextWeek && (
+            <div className="mt-5 rounded-xl border border-brand/15 bg-brand/[0.05] p-4">
+              <p className="kicker text-[9px] text-brand">next up · week {sample.nextWeek.week}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink">{sample.nextWeek.focus}</p>
+            </div>
+          )}
         </motion.div>
       </section>
 
-      {/* --------------------------- MARQUEE --------------------------- */}
-      <section className="overflow-hidden border-y border-line bg-surface/70 py-4">
-        <div className="flex w-max animate-marquee gap-10 pr-10">
-          {[...MARQUEE_SKILLS, ...MARQUEE_SKILLS].map((s, i) => (
-            <span key={i} className="flex items-center gap-10 font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
-              {s} <span className="text-brand">✦</span>
-            </span>
+      {/* ------------------------- SKILLS STRIP ------------------------- */}
+      <section className="border-y border-line bg-surface/70 py-4">
+        <ul className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-2 px-5 sm:px-8">
+          {STRIP_SKILLS.map((s) => (
+            <li key={s} className="font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
+              {s}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* ------------------------- HOW IT WORKS ------------------------- */}
@@ -236,7 +228,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
               {
                 icon: ScanSearch,
                 title: "Role match scoring",
-                body: "Scores for 11 curated roles with present, partial, and missing skills explained one by one.",
+                body: `Scores for ${roles.length} curated roles with present, partial, and missing skills explained one by one.`,
               },
               {
                 icon: ClipboardCheck,
@@ -261,7 +253,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
               {
                 icon: LineChart,
                 title: "Progress tracking",
-                body: "Every report is saved — watch your scores improve as you add skills and projects over weeks.",
+                body: "Reports stay for 30 days, so you can watch your scores change as you add skills and projects.",
               },
             ].map((f, i) => (
               <Reveal key={f.title} delay={Math.min(i * 0.06, 0.3)}>
@@ -289,10 +281,6 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
               full point, related-but-incomplete skills earn half, and gaps earn zero — nothing else
               influences the number.
             </p>
-            <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
-              It behaves like a skill-based cosine similarity between your resume and each role — a way
-              to measure how similar two profiles are — while staying explainable down to the keyword.
-            </p>
           </Reveal>
 
           <Reveal delay={0.12}>
@@ -304,14 +292,14 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
                 <span className="text-neutral-400">=</span>
                 <div className="text-center">
                   <div className="border-b border-neutral-300 px-3 pb-1.5">
-                    <span className="text-emerald-600">present</span>
+                    <span className="text-emerald-700">present</span>
                     <span className="text-neutral-400"> + </span>
                     <span className="text-neutral-500">0.5</span>
                     <span className="text-neutral-400"> × </span>
-                    <span className="text-amber-600">partial</span>
+                    <span className="text-amber-700">partial</span>
                   </div>
                   <div className="px-3 pt-1.5">
-                    <span className="text-rose-500">required</span>
+                    <span className="text-rose-700">required</span>
                   </div>
                 </div>
                 <span className="text-neutral-400">×</span>
@@ -319,9 +307,9 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3 text-center">
                 {[
-                  { k: "present", v: "full credit", c: "text-emerald-600" },
-                  { k: "partial", v: "half credit", c: "text-amber-600" },
-                  { k: "missing", v: "no credit", c: "text-rose-500" },
+                  { k: "present", v: "full credit", c: "text-emerald-700" },
+                  { k: "partial", v: "half credit", c: "text-amber-700" },
+                  { k: "missing", v: "no credit", c: "text-rose-700" },
                 ].map((x) => (
                   <div key={x.k} className="rounded-lg border border-line bg-paper px-2 py-3">
                     <p className={`font-mono text-[12px] ${x.c}`}>{x.k}</p>
@@ -341,7 +329,7 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
             <div>
               <Kicker num="04">Target roles</Kicker>
               <h2 className="text-display mt-4 text-4xl font-semibold text-ink sm:text-[44px]">
-                {roles.length} roles, verified skill lists.
+                {roles.length} roles, open skill lists.
               </h2>
             </div>
             <Link href="/roles" className="group inline-flex items-center gap-2 text-sm font-medium text-brand">
@@ -375,11 +363,11 @@ export function Landing({ roles }: { roles: RoleInput[] }) {
           <div className="relative overflow-hidden rounded-3xl bg-ink px-8 py-16 text-center sm:px-12">
             <div className="absolute -top-24 left-1/2 h-72 w-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(62,79,224,0.35),transparent)]" />
             <div className="relative">
-              <p className="kicker justify-center text-[10px] text-neutral-400">ready when you are</p>
+              <p className="kicker justify-center text-[10px] text-neutral-300">ready when you are</p>
               <h2 className="text-display mx-auto mt-4 max-w-2xl text-4xl font-semibold text-white sm:text-5xl">
                 See your matches. Close your gaps.
               </h2>
-              <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-neutral-400">
+              <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-neutral-300">
                 Upload your resume once and walk away with scores, an ATS check, interview questions,
                 and a four-week plan.
               </p>

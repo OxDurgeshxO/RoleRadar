@@ -1,0 +1,7 @@
+# Static files only: Cloudflare serves them without running the app. Pages and API: next.config.ts.
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
